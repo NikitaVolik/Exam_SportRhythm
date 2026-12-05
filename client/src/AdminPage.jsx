@@ -12,6 +12,8 @@ export default function AdminPage() {
   const [sort, setSort] = useState('desc')
   const [page, setPage] = useState(1)
   const [savingId, setSavingId] = useState(null)
+  const [search, setSearch] = useState('')
+  const [sortKey, setSortKey] = useState('created_at')
 
   useEffect(() => {
     let active = true
@@ -25,7 +27,19 @@ export default function AdminPage() {
     }
   }, [])
 
-  const filtered = items.filter(item => !status || item.status === status).sort((a, b) => sort === 'asc' ? a.id - b.id : b.id - a.id)
+  const query = search.trim().toLowerCase()
+  const filtered = items.filter(item => (!status || item.status === status) && item.login.toLowerCase().includes(query)).sort((a, b) => {
+    let order
+    if (sortKey === 'quantity') {
+      order = a.quantity - b.quantity
+    } else if (sortKey === 'title') {
+      order = a.title.localeCompare(b.title, 'ru', { sensitivity: 'base' })
+    } else {
+      order = a.created_at.localeCompare(b.created_at)
+    }
+    order = order || a.id - b.id
+    return sort === 'asc' ? order : -order
+  })
   const totalPages = Math.max(1, Math.ceil(filtered.length / 4))
   const currentPage = Math.min(page, totalPages)
   const visible = filtered.slice((currentPage - 1) * 4, currentPage * 4)
@@ -84,16 +98,38 @@ export default function AdminPage() {
         <label className="field">
           <span>Порядок заявок</span>
           <select
-            value={sort}
+            value={sortKey}
             onChange={event => {
-              setSort(event.target.value)
+              setSortKey(event.target.value)
               setPage(1)
             }}
           >
-            <option value="desc">Сначала новые</option>
-            <option value="asc">Сначала старые</option>
+            <option value="created_at">Время создания</option>
+            <option value="title">Название</option>
+            <option value="quantity">Количество</option>
           </select>
         </label>
+        <button
+          type="button"
+          className="sort-direction"
+          onClick={() => {
+            setSort(value => value === "asc" ? "desc" : "asc")
+            setPage(1)
+          }}
+        >
+          <span>
+            {
+              sortKey === 'title' 
+              ? (sort === 'asc' ? 'От А до Я' : 'От Я до А') 
+              : sortKey === 'quantity' 
+              ? (sort === 'asc' ? 'Сначала меньше' : 'Сначала больше') 
+              : (sort === 'asc' ? 'Сначала старые' : 'Сначала новые') 
+            }
+          </span>
+          <svg className={sort === 'asc' ? 'ladder ascending' : 'ladder'} width='20' height='20' viewBox='0 0 20 20' aria-hidden='true'>
+            <path d="M3 5h14M3 10h9M3 15h4" />
+          </svg>
+        </button>
         <a href="/admin">Обновить список</a>
       </div>
 
@@ -123,13 +159,14 @@ export default function AdminPage() {
             <p>Пользователь: {item.login}</p>
             <label className="field">
               <span>Статус (сохраняется сразу)</span>
-              <div role="group" aria-label={'Статус заявки № ' + item.id}>
+              <div className="status-options" role="group" aria-label={'Статус заявки № ' + item.id}>
                 {statuses.map(option => {
                   const current = option.value === item.status
                   const allowed = transitions[item.status]?.includes(option.value)
                   return (
                     <button
                       type="button"
+                      className="status-option"
                       key={option.value}
                       aria-pressed={current}
                       disabled={savingId !== null || current || !allowed}
