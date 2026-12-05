@@ -1,9 +1,32 @@
 /* Нейтральные дополнения. Цвета и шрифт заданы в framework.css. */
+:root {
+  --color-bg: #FFFFFF;
+  --color-surface: #F5F2FC;
+  --color-text: #202B36;
+  --color-primary: #5943A8;
+  --color-primary-hover: #41317E;
+  --color-secondary: #241C3D;
+  --font-main: Arial, sans-serif;
+  --font-heading: var(--font-main);
+  --font-accent: var(--font-main);
+  --fs-h1: 36px;
+  --fs-h2: 24px;
+  --fs-h3: 18px;
+  --fs-body: 16px;
+  --fs-small: 12px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+}
+
+h1, h2, h3 { color: var(--color-secondary); }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .page { padding-top: 24px; padding-bottom: 24px; }
 .site-header { padding: 16px 0; border-bottom: 1px solid var(--color-border); }
 a { text-decoration: underline; text-underline-offset: 3px; }
-small { font-size: var(--fs-small); }
-.field-error { color: #b42345; }
+a.btn { text-decoration: none; }
+small { font-size: var(--fs-small); color: #475569; }
+.field-error { color: #B42318; }
 .btn { transition: background-color .2s, transform .2s; }
 .btn:active { transform: scale(.98); }
 .notice {
@@ -30,8 +53,17 @@ main.container.page { flex: 1; }
 .hero-content { align-self: center; padding: 32px; max-width: 620px; color: white; text-shadow: 0 2px 4px #000; }
 .hero-content h1 { color: white; }
 .hero-content .btn { align-self: flex-start; }
-.site-footer { margin-top: 32px; padding: 28px 0; }
+.site-footer { margin-top: 32px; padding: 28px 0; background: var(--color-secondary); color: white; }
+.site-footer small { color: #E2E8F0; }
 .site-footer a { text-decoration: underline; }
+.site-footer:focus-visible, .home-hero:focus-visible { outline-color: white; }
+.card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
 
 @media (max-width: 640px) {
   .grid.cols-2, .grid.cols-3 {
